@@ -64,7 +64,7 @@ Para probar el rechazo asociado a la RN-04 (prohibición de tenencia), también 
 |---|---|---|---|
 | HU-01 | Como vecino quiero registrar una denuncia para reportar una situación de maltrato o abandono animal. | [angelrxz](https://github.com/angelrxz) | funciona |
 | HU-03 | Como funcionario quiero asignar denuncias a inspectores para organizar su atención. | [TheZzenKy](https://github.com/TheZzenKy) | funciona |
-| HU-04 | Como funcionario quiero registrar el rescate de un animal para dejar constancia de la atención en terreno. | [pallmall07](https://github.com/pallmall07) | parcial |
+| HU-04 | Como funcionario quiero registrar el rescate de un animal para dejar constancia de la atención en terreno. | [pallmall07](https://github.com/pallmall07) | funciona |
 | HU-05 | Como funcionario quiero cerrar una denuncia resuelta para actualizar su estado y dejar registro de la resolución. | [phipee](https://github.com/phipee) | funciona |
 
 **HU-04 está parcial:** el servidor cuenta con el endpoint para registrar rescates, pero no se identificó un flujo para hacerlo desde la interfaz web.
