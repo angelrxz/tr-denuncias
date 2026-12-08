@@ -15,6 +15,7 @@ app.use('/api/denuncias/denuncias', require('./rutas/denuncias'));
 app.use('/api/denuncias/denuncias', require('./rutas/asignaciones'));
 app.use('/api/denuncias/estadisticas', require('./rutas/estadisticas'));
 app.use('/api/denuncias/rescates', require('./rutas/rescates'));
+app.use('/api/denuncias/animales', require('./rutas/animales'));
 
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => {

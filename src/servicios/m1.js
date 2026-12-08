@@ -36,4 +36,20 @@ async function buscarAnimal(animalId) {
   return respuesta.json();
 }
 
-module.exports = { buscarAnimal };
+async function listarAnimales(especie) {
+  const t = await obtenerToken();
+  let url = M1_URL + '/animales?limit=100';
+  if (especie) {
+    url += '&especie=' + encodeURIComponent(especie);
+  }
+  const respuesta = await fetch(url, {
+    headers: { Authorization: 'Bearer ' + t }
+  });
+  if (!respuesta.ok) {
+    throw new Error('Error al consultar el M1');
+  }
+  const datos = await respuesta.json();
+  return datos.datos;
+}
+
+module.exports = { buscarAnimal, listarAnimales };
