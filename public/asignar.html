@@ -50,8 +50,18 @@
       tarjeta.className = 'tarjeta';
 
       const titulo = document.createElement('p');
-      titulo.textContent = d.tipo + ' · animal ' + d.animalId;
+      const animal = d.animalId ? 'animal ' + d.animalId : 'animal no identificado';
+      titulo.textContent = d.tipo + ' · ' + animal;
       tarjeta.appendChild(titulo);
+
+      // Descripción del animal que escribió el vecino (especie, color, tamaño y señas)
+      const a = d.descripcionAnimal || {};
+      const partes = [a.especie, a.color, a.tamano, a.senas].filter(Boolean);
+      if (partes.length > 0) {
+        const sena = document.createElement('p');
+        sena.textContent = 'Descripción del animal: ' + partes.join(' · ');
+        tarjeta.appendChild(sena);
+      }
 
       const ubicacion = document.createElement('p');
       ubicacion.textContent = 'Ubicación: ' + d.ubicacion;
