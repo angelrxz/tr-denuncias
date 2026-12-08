@@ -4,6 +4,7 @@ const router = express.Router();
 const { validarToken, exigirPerfil } = require('../middlewares/auth');
 const Denuncia = require('../modelos/denuncia');
 const { buscarAnimal } = require('../servicios/m1');
+const { tieneProhibicionTenencia } = require('../servicios/prohibicionTenencia');
 
 const TIPOS = ['maltrato', 'abandono'];
 const ESPECIES_DESCRIPCION = ['perro', 'gato', 'otro'];
@@ -43,6 +44,10 @@ router.get('/', validarToken, exigirPerfil('funcionario', 'jefatura', 'admin'), 
 
 // HU-01: Registrar denuncia
 router.post('/', validarToken, exigirPerfil('vecino'), async (req, res) => {
+  if (tieneProhibicionTenencia(req.usuario.rut)) {
+    return error(res, 403, 'PROHIBICION_TENENCIA', 'Prohibición de tenencia: no puedes registrar denuncias.');
+  }
+
   const { tipo, animalId, microchip, descripcion, ubicacion, descripcionAnimal } = req.body;
 
   if (!TIPOS.includes(tipo)) {
