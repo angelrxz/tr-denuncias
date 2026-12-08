@@ -4,15 +4,126 @@ if (!token) {
   window.location.href = 'index.html';
 }
 
+const NUCLEO_URL = 'https://nucleo-tr.onrender.com';
+const ESPECIE_ID = { perro: 'ESP-PERRO', gato: 'ESP-GATO' };
+
 document.getElementById('saludo').textContent = 'Vecino/a: ' + sessionStorage.getItem('nombre');
 
+// Buscador de animales
+async function cargarRazas() {
+  const especie = document.getElementById('filtroEspecie').value;
+  const selectRaza = document.getElementById('filtroRaza');
+  selectRaza.length = 1;
+
+  let url = NUCLEO_URL + '/api/nucleo/catalogos/razas?limit=100';
+  if (especie) {
+    url += '&especieId=' + ESPECIE_ID[especie];
+  }
+
+  try {
+    const respuesta = await fetch(url);
+    const datos = await respuesta.json();
+    for (const raza of datos.datos) {
+      const opcion = document.createElement('option');
+      opcion.value = raza.nombre;
+      opcion.textContent = raza.nombre;
+      selectRaza.appendChild(opcion);
+    }
+  } catch (e) {
+    // Si el catálogo no responde, igual se puede buscar sin raza
+  }
+}
+
+function seleccionarAnimal(animal) {
+  document.getElementById('animalId').value = animal.animalId;
+  document.getElementById('resultados').textContent = 'Seleccionado: ' + animal.nombre + ' (' + animal.raza + ')';
+}
+
+async function buscarAnimales() {
+  const resultados = document.getElementById('resultados');
+  const parametros = new URLSearchParams();
+
+  const especie = document.getElementById('filtroEspecie').value;
+  const raza = document.getElementById('filtroRaza').value;
+  const sexo = document.getElementById('filtroSexo').value;
+  const nombre = document.getElementById('filtroNombre').value.trim();
+  if (especie) parametros.append('especie', especie);
+  if (raza) parametros.append('raza', raza);
+  if (sexo) parametros.append('sexo', sexo);
+  if (nombre) parametros.append('nombre', nombre);
+
+  resultados.textContent = 'Buscando...';
+
+  try {
+    const respuesta = await fetch('/api/denuncias/animales?' + parametros.toString(), {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const datos = await respuesta.json();
+
+    if (respuesta.status === 401) {
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+      return;
+    }
+
+    if (!respuesta.ok) {
+      resultados.textContent = datos.error.mensaje;
+      return;
+    }
+
+    resultados.textContent = '';
+
+    if (datos.total === 0) {
+      resultados.textContent = 'No hay resultados. Pruebe quitando filtros.';
+      return;
+    }
+
+    for (const animal of datos.datos) {
+      const tarjeta = document.createElement('div');
+      tarjeta.className = 'item-denuncia';
+
+      const texto = document.createElement('p');
+      texto.textContent = animal.nombre + ' · ' + animal.especie + ' · ' + animal.raza + ' · ' + animal.sexo + ' · ' + animal.edadAproximada + ' años' + (animal.comunitario ? ' · comunitario' : '');
+
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'btn-chico';
+      boton.textContent = 'Seleccionar';
+      boton.addEventListener('click', () => seleccionarAnimal(animal));
+
+      tarjeta.appendChild(texto);
+      tarjeta.appendChild(boton);
+      resultados.appendChild(tarjeta);
+    }
+
+    if (datos.total > datos.datos.length) {
+      const aviso = document.createElement('p');
+      aviso.textContent = 'Hay ' + datos.total + ' resultados y se muestran ' + datos.datos.length + '. Agregue filtros para acotar.';
+      resultados.appendChild(aviso);
+    }
+  } catch (e) {
+    resultados.textContent = 'No se pudo conectar con el servidor';
+  }
+}
+
+document.getElementById('filtroEspecie').addEventListener('change', cargarRazas);
+document.getElementById('btnBuscar').addEventListener('click', buscarAnimales);
+cargarRazas();
+
+// Envío de la denuncia
 document.getElementById('formDenuncia').addEventListener('submit', async (evento) => {
   evento.preventDefault();
   const mensaje = document.getElementById('mensaje');
 
+  const animalId = document.getElementById('animalId').value.trim();
+  if (!animalId) {
+    mensaje.textContent = 'Primero busque y seleccione el animal';
+    return;
+  }
+
   const denuncia = {
     tipo: document.getElementById('tipo').value,
-    animalId: document.getElementById('animalId').value.trim(),
+    animalId: animalId,
     descripcion: document.getElementById('descripcion').value.trim(),
     ubicacion: document.getElementById('ubicacion').value.trim()
   };
@@ -50,6 +161,7 @@ document.getElementById('formDenuncia').addEventListener('submit', async (evento
 
     mensaje.textContent = 'Denuncia registrada con N° ' + datos._id + '. Estado: ' + datos.estado;
     document.getElementById('formDenuncia').reset();
+    document.getElementById('resultados').textContent = '';
   } catch (e) {
     mensaje.textContent = 'No se pudo conectar con el servidor';
   }

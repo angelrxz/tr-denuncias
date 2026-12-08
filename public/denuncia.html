@@ -10,14 +10,40 @@
   <main class="tarjeta">
     <h1>Nueva denuncia</h1>
     <p id="saludo"></p>
+
+    <div id="buscador">
+      <p class="titulo-filtro">1. Busque el animal</p>
+      <label for="filtroEspecie">Especie</label>
+      <select id="filtroEspecie">
+        <option value="">Todas</option>
+        <option value="perro">Perro</option>
+        <option value="gato">Gato</option>
+      </select>
+      <label for="filtroRaza">Raza</label>
+      <select id="filtroRaza">
+        <option value="">Todas</option>
+      </select>
+      <label for="filtroSexo">Sexo</label>
+      <select id="filtroSexo">
+        <option value="">Ambos</option>
+        <option value="macho">Macho</option>
+        <option value="hembra">Hembra</option>
+      </select>
+      <label for="filtroNombre">Nombre (si lo conoce)</label>
+      <input id="filtroNombre" type="text" maxlength="50">
+      <button id="btnBuscar" type="button" class="secundario">Buscar</button>
+      <div id="resultados"></div>
+    </div>
+
     <form id="formDenuncia">
+      <p class="titulo-filtro">2. Complete la denuncia</p>
+      <label for="animalId">Animal seleccionado</label>
+      <input id="animalId" type="text" placeholder="Elija un animal en el buscador" readonly>
       <label for="tipo">Tipo de denuncia</label>
       <select id="tipo" required>
         <option value="maltrato">Maltrato</option>
         <option value="abandono">Abandono</option>
       </select>
-      <label for="animalId">ID del animal</label>
-      <input id="animalId" type="text" placeholder="SIM-000001" required>
       <label for="microchip">Microchip (opcional)</label>
       <input id="microchip" type="text" placeholder="15 números">
       <label for="descripcion">Descripción</label>
