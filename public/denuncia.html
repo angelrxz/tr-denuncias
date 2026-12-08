@@ -35,10 +35,41 @@
       <div id="resultados"></div>
     </div>
 
+    <p>
+      <label class="ticket-item">
+        <input type="checkbox" id="noEncuentro">
+        No encuentro al animal o no está registrado
+      </label>
+    </p>
+
     <form id="formDenuncia">
-      <p class="titulo-filtro">2. Complete la denuncia</p>
-      <label for="animalId">Animal seleccionado</label>
-      <input id="animalId" type="text" placeholder="Elija un animal en el buscador" readonly>
+      <div id="campoAnimal">
+        <p class="titulo-filtro">2. Complete la denuncia</p>
+        <label for="animalId">Animal seleccionado</label>
+        <input id="animalId" type="text" placeholder="Elija un animal en el buscador" readonly>
+      </div>
+
+      <div id="descripcionAnimal" class="oculto">
+        <p class="titulo-filtro">1. Describa al animal</p>
+        <label for="descEspecie">Especie</label>
+        <select id="descEspecie">
+          <option value="perro">Perro</option>
+          <option value="gato">Gato</option>
+          <option value="otro">Otro</option>
+        </select>
+        <label for="descColor">Color</label>
+        <input id="descColor" type="text" maxlength="50" placeholder="Ej: café con blanco">
+        <label for="descTamano">Tamaño</label>
+        <select id="descTamano">
+          <option value="pequeno">Pequeño</option>
+          <option value="mediano">Mediano</option>
+          <option value="grande">Grande</option>
+        </select>
+        <label for="descSenas">Señas particulares (opcional)</label>
+        <input id="descSenas" type="text" maxlength="200" placeholder="Ej: collar rojo, cojea">
+        <p class="titulo-filtro">2. Complete la denuncia</p>
+      </div>
+
       <label for="tipo">Tipo de denuncia</label>
       <select id="tipo" required>
         <option value="maltrato">Maltrato</option>

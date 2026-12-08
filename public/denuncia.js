@@ -74,7 +74,7 @@ async function buscarAnimales() {
     resultados.textContent = '';
 
     if (datos.total === 0) {
-      resultados.textContent = 'No hay resultados. Pruebe quitando filtros.';
+      resultados.textContent = 'No hay resultados. Pruebe quitando filtros o marque "No encuentro al animal".';
       return;
     }
 
@@ -110,23 +110,49 @@ document.getElementById('filtroEspecie').addEventListener('change', cargarRazas)
 document.getElementById('btnBuscar').addEventListener('click', buscarAnimales);
 cargarRazas();
 
+// Si el vecino no encuentra al animal, se oculta el buscador y se muestra la descripción
+document.getElementById('noEncuentro').addEventListener('change', (evento) => {
+  const noEncuentra = evento.target.checked;
+  document.getElementById('buscador').classList.toggle('oculto', noEncuentra);
+  document.getElementById('campoAnimal').classList.toggle('oculto', noEncuentra);
+  document.getElementById('descripcionAnimal').classList.toggle('oculto', !noEncuentra);
+  if (noEncuentra) {
+    document.getElementById('animalId').value = '';
+    document.getElementById('resultados').textContent = '';
+  }
+});
+
 // Envío de la denuncia
 document.getElementById('formDenuncia').addEventListener('submit', async (evento) => {
   evento.preventDefault();
   const mensaje = document.getElementById('mensaje');
 
-  const animalId = document.getElementById('animalId').value.trim();
-  if (!animalId) {
-    mensaje.textContent = 'Primero busque y seleccione el animal';
-    return;
-  }
-
   const denuncia = {
     tipo: document.getElementById('tipo').value,
-    animalId: animalId,
     descripcion: document.getElementById('descripcion').value.trim(),
     ubicacion: document.getElementById('ubicacion').value.trim()
   };
+
+  if (document.getElementById('noEncuentro').checked) {
+    const color = document.getElementById('descColor').value.trim();
+    if (!color) {
+      mensaje.textContent = 'Indique el color del animal';
+      return;
+    }
+    denuncia.descripcionAnimal = {
+      especie: document.getElementById('descEspecie').value,
+      color: color,
+      tamano: document.getElementById('descTamano').value,
+      senas: document.getElementById('descSenas').value.trim()
+    };
+  } else {
+    const animalId = document.getElementById('animalId').value.trim();
+    if (!animalId) {
+      mensaje.textContent = 'Primero busque y seleccione el animal, o marque "No encuentro al animal"';
+      return;
+    }
+    denuncia.animalId = animalId;
+  }
   const microchip = document.getElementById('microchip').value.trim();
   if (microchip) {
     denuncia.microchip = microchip;
