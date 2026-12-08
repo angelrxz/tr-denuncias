@@ -6,6 +6,8 @@ const Denuncia = require('../modelos/denuncia');
 const { buscarAnimal } = require('../servicios/m1');
 
 const TIPOS = ['maltrato', 'abandono'];
+const ESPECIES_DESCRIPCION = ['perro', 'gato', 'otro'];
+const TAMANOS = ['pequeno', 'mediano', 'grande'];
 
 function error(res, status, codigo, mensaje) {
   return res.status(status).json({ error: { codigo, mensaje } });
@@ -41,14 +43,32 @@ router.get('/', validarToken, exigirPerfil('funcionario', 'jefatura', 'admin'), 
 
 // HU-01: Registrar denuncia
 router.post('/', validarToken, exigirPerfil('vecino'), async (req, res) => {
-  const { tipo, animalId, microchip, descripcion, ubicacion } = req.body;
+  const { tipo, animalId, microchip, descripcion, ubicacion, descripcionAnimal } = req.body;
 
   if (!TIPOS.includes(tipo)) {
     return error(res, 400, 'TIPO_INVALIDO', 'El tipo debe ser maltrato o abandono');
   }
 
-  if (typeof animalId !== 'string' || !animalId.trim()) {
-    return error(res, 400, 'ANIMAL_REQUERIDO', 'Debe indicar el animal de la denuncia');
+  // El vecino puede elegir el animal en el buscador o, si no lo encuentra, describirlo
+  const conAnimal = typeof animalId === 'string' && animalId.trim() !== '';
+
+  if (!conAnimal) {
+    if (!descripcionAnimal || typeof descripcionAnimal !== 'object' || Array.isArray(descripcionAnimal)) {
+      return error(res, 400, 'ANIMAL_REQUERIDO', 'Debe seleccionar el animal o describirlo');
+    }
+    const { especie, color, tamano, senas } = descripcionAnimal;
+    if (!ESPECIES_DESCRIPCION.includes(especie)) {
+      return error(res, 400, 'ESPECIE_INVALIDA', 'La especie debe ser perro, gato u otro');
+    }
+    if (typeof color !== 'string' || !color.trim() || color.trim().length > 50) {
+      return error(res, 400, 'COLOR_INVALIDO', 'El color es obligatorio y no puede superar los 50 caracteres');
+    }
+    if (!TAMANOS.includes(tamano)) {
+      return error(res, 400, 'TAMANO_INVALIDO', 'El tamaño debe ser pequeno, mediano o grande');
+    }
+    if (senas !== undefined && (typeof senas !== 'string' || senas.trim().length > 200)) {
+      return error(res, 400, 'SENAS_INVALIDAS', 'Las señas no pueden superar los 200 caracteres');
+    }
   }
 
   if (microchip && !/^\d{15}$/.test(String(microchip).trim())) {
@@ -63,29 +83,43 @@ router.post('/', validarToken, exigirPerfil('vecino'), async (req, res) => {
     return error(res, 400, 'UBICACION_INVALIDA', 'La ubicación es obligatoria y no puede superar los 200 caracteres');
   }
 
-  let animal;
-  try {
-    animal = await buscarAnimal(animalId.trim());
-  } catch (e) {
-    return error(res, 503, 'M1_NO_DISPONIBLE', 'No se pudo consultar el registro de animales');
+  // RN-06: si el vecino eligió un animal, debe existir en el M1 y no estar fallecido
+  if (conAnimal) {
+    let animal;
+    try {
+      animal = await buscarAnimal(animalId.trim());
+    } catch (e) {
+      return error(res, 503, 'M1_NO_DISPONIBLE', 'No se pudo consultar el registro de animales');
+    }
+
+    if (!animal) {
+      return error(res, 404, 'ANIMAL_NO_ENCONTRADO', 'El animal no existe en el registro');
+    }
+
+    if (animal.estado === 'fallecido') {
+      return error(res, 409, 'ANIMAL_FALLECIDO', 'No se puede registrar una denuncia de un animal fallecido');
+    }
   }
 
-  if (!animal) {
-    return error(res, 404, 'ANIMAL_NO_ENCONTRADO', 'El animal no existe en el registro');
-  }
-
-  if (animal.estado === 'fallecido') {
-    return error(res, 409, 'ANIMAL_FALLECIDO', 'No se puede registrar una denuncia de un animal fallecido');
-  }
-
-  const denuncia = await Denuncia.create({
+  const nueva = {
     rutDenunciante: req.usuario.rut,
     tipo,
-    animalId: animalId.trim(),
+    animalId: conAnimal ? animalId.trim() : null,
     microchip: microchip ? String(microchip).trim() : null,
     descripcion: descripcion.trim(),
     ubicacion: ubicacion.trim()
-  });
+  };
+
+  if (!conAnimal) {
+    nueva.descripcionAnimal = {
+      especie: descripcionAnimal.especie,
+      color: descripcionAnimal.color.trim(),
+      tamano: descripcionAnimal.tamano,
+      senas: typeof descripcionAnimal.senas === 'string' ? descripcionAnimal.senas.trim() : ''
+    };
+  }
+
+  const denuncia = await Denuncia.create(nueva);
 
   res.status(201).json(denuncia);
 });

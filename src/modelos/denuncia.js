@@ -3,7 +3,13 @@ const mongoose = require('mongoose');
 const denunciaSchema = new mongoose.Schema({
   rutDenunciante: { type: String, required: true },
   tipo: { type: String, enum: ['maltrato', 'abandono'], required: true },
-  animalId: { type: String, required: true },
+  animalId: { type: String, default: null },
+  descripcionAnimal: {
+    especie: { type: String, enum: ['perro', 'gato', 'otro'] },
+    color: { type: String, maxlength: 50 },
+    tamano: { type: String, enum: ['pequeno', 'mediano', 'grande'] },
+    senas: { type: String, maxlength: 200 }
+  },
   microchip: { type: String, default: null },
   descripcion: { type: String, required: true, minlength: 10, maxlength: 500 },
   ubicacion: { type: String, required: true, maxlength: 200 },
