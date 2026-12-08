@@ -21,6 +21,12 @@ const mensajeModal = document.getElementById('mensajeModal');
 
 let denunciaSeleccionadaId = null;
 
+// NUEVO: convierte la fecha de Mongo a un formato legible
+function formatearFecha(valor) {
+  if (!valor) return '-';
+  return new Date(valor).toLocaleString('es-CL');
+}
+
 // Contador en vivo hasta 500 caracteres (RN-08)
 inputObservaciones.addEventListener('input', () => {
   contadorCaracteres.textContent = `${inputObservaciones.value.length} / 500 caracteres`;
@@ -101,6 +107,14 @@ async function cargarDenuncias() {
       pUbic.textContent = `Ubicación: ${d.ubicacion}`;
 
       tarjeta.append(pEstado, pTitulo, pDesc, pUbic);
+
+      // NUEVO: equipo, quién asignó y fecha (solo si la denuncia ya fue asignada)
+      if (d.equipo) {
+        const pAsignacion = document.createElement('p');
+        pAsignacion.textContent =
+          `Equipo: ${d.equipo} | Asignada por: ${d.asignadoPor || '-'} | Fecha: ${formatearFecha(d.fechaAsignacion)}`;
+        tarjeta.appendChild(pAsignacion);
+      }
 
       if (d.observaciones) {
         const pObs = document.createElement('p');
